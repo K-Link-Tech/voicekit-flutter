@@ -1,0 +1,23 @@
+{
+  "pins" : [
+    {
+      "identity" : "voicekit-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/K-Link-Tech/voicekit-ios",
+      "state" : {
+        "revision" : "c566d23c0ea08b22d9f4d4b201a5912c38187f5b",
+        "version" : "0.1.1"
+      }
+    },
+    {
+      "identity" : "webrtc-xcframework",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/livekit/webrtc-xcframework.git",
+      "state" : {
+        "revision" : "0aeab84526aa1ab982ecf67378a3b4ef967b8fbe",
+        "version" : "150.7871.10"
+      }
+    }
+  ],
+  "version" : 2
+}
