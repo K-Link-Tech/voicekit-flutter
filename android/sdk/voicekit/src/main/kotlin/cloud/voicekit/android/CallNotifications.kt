@@ -25,7 +25,6 @@ import cloud.voicekit.CallStatus
 import cloud.voicekit.Phone
 import cloud.voicekit.PhoneListener
 import cloud.voicekit.PushMessage
-import cloud.voicekit.RegistrationState
 
 /**
  * The incoming call notification shown while the app is in the background, for calls that woke
@@ -75,8 +74,9 @@ internal object CallNotifications : PhoneListener {
             return
         }
         if (pending.containsKey(message.callId)) return
-        val reg = phone.state.registration
-        if (reg == RegistrationState.IDLE || reg == RegistrationState.FAILED) phone.start()
+        // Idle, failed or waiting out a reconnect backoff (Android cuts a background app's network
+        // within seconds): connect now, or the caller gives up first.
+        phone.reconnectNow()
         // Already here: the phone was connected and the call came straight in.
         if (phone.state.calls.any { it.callId == message.callId }) return
         val timeout = Runnable {

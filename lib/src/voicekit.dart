@@ -65,11 +65,31 @@ class VoiceKit {
   /// (also from a background push handler, see [handlePush]); calling it again replaces the
   /// token provider.
   ///
+  /// It never restarts a phone that is working: when the phone is already registered,
+  /// connecting or on a call (for example started by a push in another Flutter engine), this
+  /// engine only becomes the token provider. A phone waiting to reconnect tries at once. To sign
+  /// in as another user, call [removePushToken] and [stop] first. [displayName] and
+  /// [callWaiting] apply when the phone is created.
+  ///
   /// [callWaiting] false: a second incoming call during a call is refused as busy.
   Future<void> start({required TokenProvider tokenProvider, String? displayName, bool callWaiting = true}) async {
     _tokenProvider = tokenProvider;
     _listen();
     await _methods.invokeMethod('start', {'displayName': displayName, 'callWaiting': callWaiting});
+  }
+
+  /// Stops call pushes to this device: call it when the user signs out, before [stop] (it needs
+  /// the phone's current token). Then call [setPushToken] again after the next sign-in.
+  Future<void> removePushToken() => _invoke('removePushToken');
+
+  /// The phone's state now, read from the native phone (for an engine that just opened, before
+  /// any event). Also updates [state]. Before any phone exists: the idle state.
+  Future<PhoneState> getState() async {
+    _listen();
+    final m = await _invoke<Map>('getState');
+    final s = m == null ? const PhoneState() : PhoneState.fromMap(m);
+    _state.value = s;
+    return s;
   }
 
   /// Unregisters and hangs up every call.

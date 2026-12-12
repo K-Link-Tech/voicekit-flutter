@@ -121,7 +121,9 @@ class VoiceKitPlugin :
                     started = true
                     tokenSource = this
                     val p = ensurePhone(context, call.argument<String>("displayName"), call.argument<Boolean>("callWaiting") != false)
-                    p.start()
+                    // Never restart a working phone: a push may have started it in another engine
+                    // and a call may be up. Idle or failed: start; reconnecting: try now.
+                    p.reconnectNow()
                     result.success(null)
                 }
                 "stop" -> {
@@ -161,6 +163,12 @@ class VoiceKitPlugin :
                     phone?.let { VoiceKit.setPushToken(it, context, token) }
                     result.success(null)
                 }
+                "removePushToken" -> {
+                    pushToken = null
+                    phone?.removePushToken()
+                    result.success(null)
+                }
+                "getState" -> result.success(phone?.let { it.state.toMap() })
                 "handlePush" -> {
                     val data = call.argument<Map<String, String>>("data") ?: emptyMap()
                     result.success(VoiceKit.handlePush(context, data, phone))

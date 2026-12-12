@@ -122,6 +122,23 @@ class Phone(
     /** Fetches a token, connects and registers. Call again to reconnect at once. */
     fun start() = async { startLocked() }
 
+    /**
+     * Connects now unless the phone is registered or connecting: starts an idle or failed phone,
+     * and a phone waiting to reconnect after losing its connection tries at once with its backoff
+     * reset. Never tears down a working connection, so a call in progress is safe. For a call
+     * push, and for an app that wants the phone running without restarting it.
+     */
+    fun reconnectNow() = async {
+        when (registration) {
+            RegistrationState.IDLE, RegistrationState.FAILED -> startLocked()
+            RegistrationState.RECONNECTING -> if (!stopped && !connected) {
+                reconnectAttempt = 0
+                scheduleReconnect(0.0)
+            }
+            else -> {}
+        }
+    }
+
     /** Ends every call, unregisters and disconnects. */
     fun stop() = async { stopLocked() }
 

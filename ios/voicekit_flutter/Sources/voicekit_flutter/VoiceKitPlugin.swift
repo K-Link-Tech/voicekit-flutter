@@ -62,7 +62,9 @@ public final class VoiceKitPlugin: NSObject, FlutterPlugin, FlutterStreamHandler
                 started = true
                 bridge.tokenSource = self
                 bridge.setUp(displayName: args["displayName"] as? String, callWaiting: args["callWaiting"] as? Bool ?? true)
-                bridge.phone?.start()
+                // Never restart a working phone (a VoIP push may have started it, a call may be
+                // up). Idle or failed: start; reconnecting: try now.
+                bridge.phone?.reconnectNow()
                 result(nil)
             case "stop":
                 bridge.phone?.stop()
@@ -109,6 +111,11 @@ public final class VoiceKitPlugin: NSObject, FlutterPlugin, FlutterStreamHandler
                 result(VoiceKitAudio.isSpeakerOn)
             case "requestPermissions":
                 VoiceKitAudio.requestMicrophone { result($0) }
+            case "removePushToken":
+                bridge.phone?.removePushToken()
+                result(nil)
+            case "getState":
+                result(bridge.phone?.state.map)
             case "setPushToken", "handlePush":
                 // iOS: VoIP pushes come through PushKit and CallKit, set up by the plugin.
                 result(call.method == "handlePush" ? false : nil)

@@ -3,8 +3,9 @@ enum RegistrationState { idle, connecting, registered, reconnecting, failed }
 
 enum CallDirection { inbound, outbound }
 
-/// `ringing`: incoming, not answered. `calling`: outgoing, waiting for the other side.
-/// `connecting`: answered, audio starting. `talking`: audio flowing. `hold`: on hold.
+/// `ringing`: incoming, not answered. `calling`: outgoing, no answer from the network yet.
+/// `connecting`: outgoing and ringing at the far end (not answered yet), or an incoming call
+/// you answered while its audio starts. `talking`: answered, audio flowing. `hold`: on hold.
 /// `ended`: over, see [CallInfo.end].
 enum CallStatus { ringing, calling, connecting, talking, hold, ended }
 
