@@ -60,7 +60,7 @@ class Phone(
     )
 
     companion object {
-        const val SDK_VERSION = "0.1.7"
+        const val SDK_VERSION = "0.1.8"
         internal const val ALLOW = "INVITE,ACK,CANCEL,BYE,UPDATE,MESSAGE,OPTIONS,REFER,INFO,NOTIFY"
     }
 

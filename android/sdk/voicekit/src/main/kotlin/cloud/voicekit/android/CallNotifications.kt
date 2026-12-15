@@ -136,8 +136,9 @@ internal object CallNotifications : PhoneListener {
             else -> {}
         }
         if (shown == id) {
+            // The push already shows this call, with the same call id behind Answer and Decline.
+            // Posting it again stops the ringtone on some phones (OPPO, Android 12), so only link it.
             shownCall = call
-            showRinging(id, call.info.name.ifEmpty { call.info.number }, call.info.number, startService = false)
         } else if (shown == null && !inForeground()) {
             shownCall = call
             showRinging(id, call.info.name.ifEmpty { call.info.number }, call.info.number, startService = true)

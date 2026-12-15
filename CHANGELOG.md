@@ -1,3 +1,10 @@
+## 0.2.6
+
+- Android: the ringtone of a call that woke the app plays until it is answered. When the call's
+  INVITE arrived, the SDK posted the push's ringing notification a second time, and some phones
+  (OPPO, Android 12) stopped the ringtone at that repost. The notification is now posted once;
+  Answer and Decline use the same call id. Native SDKs 0.1.8 (no iOS change).
+
 ## 0.2.5
 
 - Android: the ringtone of a call that woke the app (in the background or closed) plays in full
