@@ -1,6 +1,6 @@
 name: voicekit_flutter
 description: "VoiceKit calls in your Flutter app: make and take calls as a VoiceKit extension, with CallKit on iOS and push for incoming calls, over the native iOS and Android SDKs."
-version: 0.2.3
+version: 0.2.4
 homepage: https://voicekit.cloud
 repository: https://github.com/K-Link-Tech/voicekit-flutter
 documentation: https://docs.voicekit.cloud/sdks/flutter

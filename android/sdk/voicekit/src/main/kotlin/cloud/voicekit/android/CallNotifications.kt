@@ -160,6 +160,10 @@ internal object CallNotifications : PhoneListener {
             .setContentTitle(title.ifEmpty { "Unknown caller" })
             .setContentText(if (number.isNotEmpty() && number != title) "Incoming call from $number" else "Incoming call")
             .setCategory(NotificationCompat.CATEGORY_CALL)
+            // Public on the notification itself: Android ignores the channel's lockscreenVisibility
+            // set by an app, so on phones that hide sensitive content the call showed as hidden
+            // text on the lock screen, with no caller and no Answer or Decline.
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setOngoing(true)
             .setAutoCancel(false)
@@ -182,6 +186,10 @@ internal object CallNotifications : PhoneListener {
             .setContentTitle(title)
             .setContentText("On a call")
             .setCategory(NotificationCompat.CATEGORY_CALL)
+            // Public on the notification itself: Android ignores the channel's lockscreenVisibility
+            // set by an app, so on phones that hide sensitive content the call showed as hidden
+            // text on the lock screen, with no caller and no Answer or Decline.
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setUsesChronometer(true)
             .setContentIntent(activityIntent(ACTION_SHOW, id, 4))

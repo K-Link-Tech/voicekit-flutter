@@ -1,3 +1,10 @@
+## 0.2.4
+
+- Android: an incoming call shows its caller and the Answer and Decline buttons on the lock
+  screen of phones that hide sensitive notification content. The call notifications are now
+  public themselves; Android ignores the channel's lock screen setting when an app sets it, so
+  they were shown as hidden text. Native iOS and Android SDKs 0.1.6 (no iOS change).
+
 ## 0.2.3
 
 - iOS: the first call answered after the app starts has audio. The audio session was still in
