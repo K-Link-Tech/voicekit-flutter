@@ -1,3 +1,12 @@
+## 0.2.3
+
+- iOS: the first call answered after the app starts has audio. The audio session was still in
+  its default category when CallKit's answer action was fulfilled, so CallKit never activated it
+  and WebRTC never started audio (silent both ways until an outgoing call had set the category).
+  The SDK now sets the voice category, without activating the session, before it fulfills
+  CallKit's start and answer actions (new `VoiceKitAudio.prepareForCall()`). Native iOS and
+  Android SDKs 0.1.5 (no Android change).
+
 ## 0.2.2
 
 - Audio on answered calls goes both ways again. The SDKs added the microphone in a way WebRTC
