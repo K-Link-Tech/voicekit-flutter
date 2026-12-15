@@ -84,7 +84,11 @@ internal class WebRTCMediaSession(private val engine: WebRTCMediaEngine) : Media
         pc = engine.factory.createPeerConnection(config, this)
         val source = engine.factory.createAudioSource(MediaConstraints())
         track = engine.factory.createAudioTrack("vk-audio-" + UUID.randomUUID().toString().take(8), source)
-        transceiver = pc?.addTransceiver(track, RtpTransceiver.RtpTransceiverInit(RtpTransceiver.RtpTransceiverDirection.SEND_RECV, listOf("vk")))
+        // addTrack, not addTransceiver: an incoming offer only reuses a transceiver that addTrack
+        // created. One from addTransceiver stays unmatched, WebRTC adds a receive-only one, and the
+        // answer to every incoming call says a=recvonly (the caller hears nothing).
+        val sender = pc?.addTrack(track, listOf("vk"))
+        transceiver = pc?.transceivers?.firstOrNull { it.sender.id() == sender?.id() }
         engine.sessionOpened()
     }
 

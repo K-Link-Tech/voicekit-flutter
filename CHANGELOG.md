@@ -1,3 +1,10 @@
+## 0.2.2
+
+- Audio on answered calls goes both ways again. The SDKs added the microphone in a way WebRTC
+  does not reuse for an incoming offer, so the answer to every incoming call was receive only:
+  the agent heard the caller, the caller heard nothing. Holding an answered call also offered a
+  second audio section. Outgoing calls were not affected. Native iOS and Android SDKs 0.1.4.
+
 ## 0.2.1
 
 - Android: a cancel push now also ends a call that is still ringing for that VoiceKit call id,
