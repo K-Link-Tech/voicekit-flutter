@@ -60,7 +60,7 @@ class Phone(
     )
 
     companion object {
-        const val SDK_VERSION = "0.1.6"
+        const val SDK_VERSION = "0.1.7"
         internal const val ALLOW = "INVITE,ACK,CANCEL,BYE,UPDATE,MESSAGE,OPTIONS,REFER,INFO,NOTIFY"
     }
 
@@ -131,12 +131,20 @@ class Phone(
         if (!message.isCancel) return
         val arrived = System.currentTimeMillis()
         async {
-            for (c in calls.toList()) {
-                if (c.direction != CallDirection.INBOUND || c.info.callId != message.callId) continue
-                if (c.receivedAt >= arrived || (message.sentAt != null && c.receivedAt >= message.sentAt)) continue
-                c.remoteCancel()
-            }
+            for (c in calls.toList()) if (cancelPushEnds(c, message, arrived)) c.remoteCancel()
         }
+    }
+
+    /**
+     * Whether a cancel push is for [call] and not for an earlier round of the same VoiceKit call:
+     * the call's INVITE came before the push was sent and before it arrived ([arrivedAt], epoch ms).
+     * Every round of a queue call has the same call id, so a late cancel from round 1 must leave
+     * round 2 ringing.
+     */
+    fun cancelPushEnds(call: Call, message: PushMessage, arrivedAt: Long = System.currentTimeMillis()): Boolean {
+        if (!message.isCancel || call.direction != CallDirection.INBOUND || call.info.callId != message.callId) return false
+        val sentAt = message.sentAt
+        return call.receivedAt < arrivedAt && (sentAt == null || call.receivedAt < sentAt)
     }
 
     /** Fetches a token, connects and registers. Call again to reconnect at once. */

@@ -1,3 +1,15 @@
+## 0.2.5
+
+- Android: the ringtone of a call that woke the app (in the background or closed) plays in full
+  on the loudspeaker. The phone switched to call audio mode when the INVITE arrived, so Android
+  cut the ringtone after half a second and played it on the earpiece. Call audio mode now starts
+  when the call is answered (incoming) or dialled (outgoing). Native SDKs 0.1.7.
+- Android: a late cancel push from an earlier queue round no longer hides the next round's
+  ringing notification (every round has the same call id). New `Phone.cancelPushEnds()`.
+- iOS: `start()` after `removePushToken()` in the same app run (sign out, then in again as the
+  same user) sends the VoIP token again, so calls wake the app again without a relaunch. New
+  `VoiceKitCallKit.refreshPushToken()`. On Android, call `setPushToken` again after sign-in.
+
 ## 0.2.4
 
 - Android: an incoming call shows its caller and the Answer and Decline buttons on the lock

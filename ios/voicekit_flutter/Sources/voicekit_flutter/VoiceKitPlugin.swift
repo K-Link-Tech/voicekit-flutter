@@ -62,6 +62,8 @@ public final class VoiceKitPlugin: NSObject, FlutterPlugin, FlutterStreamHandler
                 started = true
                 bridge.tokenSource = self
                 bridge.setUp(displayName: args["displayName"] as? String, callWaiting: args["callWaiting"] as? Bool ?? true)
+                // Signed out and back in with the same phone: PushKit won't report the token again.
+                bridge.callKit?.refreshPushToken()
                 // Never restart a working phone (a VoIP push may have started it, a call may be
                 // up). Idle or failed: start; reconnecting: try now.
                 bridge.phone?.reconnectNow()
@@ -160,7 +162,7 @@ private final class Bridge: NSObject, PhoneDelegate {
     /// The engine whose Dart code supplies tokens: the last one that called `start`.
     weak var tokenSource: VoiceKitPlugin?
     private(set) var phone: Phone?
-    private var callKit: VoiceKitCallKit?
+    private(set) var callKit: VoiceKitCallKit?
     private var settings: (displayName: String?, callWaiting: Bool)?
     var transfers: [String: AttendedTransfer] = [:]
 

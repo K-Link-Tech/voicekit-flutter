@@ -68,10 +68,20 @@ internal object CallNotifications : PhoneListener {
 
     fun onPush(phone: Phone, message: PushMessage) {
         if (message.isCancel) {
+            val arrived = System.currentTimeMillis()
             phone.handleCancelPush(message)
-            val p = pending.remove(message.callId)
-            if (p != null) main.removeCallbacks(p.timeout)
-            if (shown == message.callId && (shownCall == null || shownCall?.info?.status == CallStatus.RINGING)) dismiss()
+            // Every queue round has the same call id: a late cancel from an earlier round must not
+            // drop the next round's push or hide its notification.
+            val p = pending[message.callId]
+            val cancelSent = message.sentAt
+            val newerPush = p != null && cancelSent != null && (p.message.sentAt ?: 0) > cancelSent
+            if (p != null && !newerPush) {
+                pending.remove(message.callId)
+                main.removeCallbacks(p.timeout)
+            }
+            if (shown != message.callId || newerPush) return
+            val call = shownCall
+            if (call == null || (call.info.status == CallStatus.RINGING && phone.cancelPushEnds(call, message, arrived))) dismiss()
             return
         }
         if (pending.containsKey(message.callId)) return

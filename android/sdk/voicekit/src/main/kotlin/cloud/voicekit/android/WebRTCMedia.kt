@@ -89,7 +89,15 @@ internal class WebRTCMediaSession(private val engine: WebRTCMediaEngine) : Media
         // answer to every incoming call says a=recvonly (the caller hears nothing).
         val sender = pc?.addTrack(track, listOf("vk"))
         transceiver = pc?.transceivers?.firstOrNull { it.sender.id() == sender?.id() }
-        engine.sessionOpened()
+    }
+
+    private val audioOpened = AtomicBoolean(false)
+
+    /** Call audio mode from the first offer or answer: at answer for an incoming call, at dial for
+     *  an outgoing one. Not when the INVITE arrives, or Android cuts the ringtone and plays it on
+     *  the earpiece while the phone is still ringing. */
+    private fun openAudio() {
+        if (!closed.get() && audioOpened.compareAndSet(false, true)) engine.sessionOpened()
     }
 
     private open class Sdp(val onCreate: (SessionDescription) -> Unit = {}, val onSet: () -> Unit = {}, val onError: (String) -> Unit) : SdpObserver {
@@ -103,6 +111,7 @@ internal class WebRTCMediaSession(private val engine: WebRTCMediaEngine) : Media
 
     override fun createOffer(iceRestart: Boolean, done: (Result<String>) -> Unit) {
         val pc = pc ?: return done(Result.failure(IllegalStateException("WebRTC could not create a peer connection.")))
+        openAudio()
         if (iceRestart) pc.restartIce()
         // No OfferToReceiveAudio: our transceiver covers audio, and the legacy option adds a second,
         // receive-only m= line whenever ours is send-only (on hold).
@@ -115,6 +124,7 @@ internal class WebRTCMediaSession(private val engine: WebRTCMediaEngine) : Media
 
     override fun createAnswer(offer: String, done: (Result<String>) -> Unit) {
         val pc = pc ?: return done(Result.failure(IllegalStateException("WebRTC could not create a peer connection.")))
+        openAudio()
         pc.setRemoteDescription(Sdp(onSet = {
             pc.createAnswer(Sdp(onCreate = { sdp ->
                 pc.setLocalDescription(Sdp(onSet = { whenGathered { done(localSdp()) } }, onError = fail(done)), sdp)
@@ -211,7 +221,7 @@ internal class WebRTCMediaSession(private val engine: WebRTCMediaEngine) : Media
         val waiters = synchronized(gatheringWaiters) { gatheringWaiters.toList().also { gatheringWaiters.clear() } }
         track.setEnabled(false)
         pc?.dispose()
-        engine.sessionClosed()
+        if (audioOpened.get()) engine.sessionClosed()
         for (w in waiters) w()
     }
 
