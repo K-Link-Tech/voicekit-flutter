@@ -13,7 +13,7 @@ dependencies:
   voicekit_flutter:
     git:
       url: https://github.com/K-Link-Tech/voicekit-flutter
-      ref: 0.2.0
+      ref: 0.2.1
 ```
 
 - iOS 15+, through Swift Package Manager (on by default in current Flutter; otherwise

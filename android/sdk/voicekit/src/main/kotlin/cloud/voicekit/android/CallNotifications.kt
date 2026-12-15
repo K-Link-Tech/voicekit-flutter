@@ -68,6 +68,7 @@ internal object CallNotifications : PhoneListener {
 
     fun onPush(phone: Phone, message: PushMessage) {
         if (message.isCancel) {
+            phone.handleCancelPush(message)
             val p = pending.remove(message.callId)
             if (p != null) main.removeCallbacks(p.timeout)
             if (shown == message.callId && (shownCall == null || shownCall?.info?.status == CallStatus.RINGING)) dismiss()

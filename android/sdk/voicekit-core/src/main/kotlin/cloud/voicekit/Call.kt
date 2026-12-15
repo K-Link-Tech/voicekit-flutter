@@ -24,6 +24,9 @@ class Call private constructor(
     /** SDK call id. */
     val id: String = UUID.randomUUID().toString()
 
+    /** When this call's INVITE reached the phone (epoch milliseconds, this device's clock). */
+    internal val receivedAt: Long = System.currentTimeMillis()
+
     private val phoneRef = java.lang.ref.WeakReference(phone)
     internal val phone: Phone? get() = phoneRef.get()
     internal val media: MediaSession = phone.media.makeSession()

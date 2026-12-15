@@ -60,7 +60,7 @@ class Phone(
     )
 
     companion object {
-        const val SDK_VERSION = "0.1.0"
+        const val SDK_VERSION = "0.1.3"
         internal const val ALLOW = "INVITE,ACK,CANCEL,BYE,UPDATE,MESSAGE,OPTIONS,REFER,INFO,NOTIFY"
     }
 
@@ -118,6 +118,26 @@ class Phone(
     val activeCalls: List<Call> get() = sync { calls.toList() }
 
     fun findCall(id: String): Call? = sync { calls.firstOrNull { it.id == id } }
+
+    /**
+     * A cancel push: VoiceKit stopped ringing this phone for [message]'s call (answered elsewhere
+     * or the caller left). Ends a call for it that is still ringing here, in case its SIP CANCEL
+     * was lost on a dead connection; a ringing call left behind would make the phone answer
+     * Busy to later calls. A call whose INVITE came after the cancel was sent (the next queue
+     * round) or after this push arrived keeps ringing. [VoiceKit.handlePush] in the Android
+     * library calls this; call it yourself only if you handle VoiceKit pushes without it.
+     */
+    fun handleCancelPush(message: PushMessage) {
+        if (!message.isCancel) return
+        val arrived = System.currentTimeMillis()
+        async {
+            for (c in calls.toList()) {
+                if (c.direction != CallDirection.INBOUND || c.info.callId != message.callId) continue
+                if (c.receivedAt >= arrived || (message.sentAt != null && c.receivedAt >= message.sentAt)) continue
+                c.remoteCancel()
+            }
+        }
+    }
 
     /** Fetches a token, connects and registers. Call again to reconnect at once. */
     fun start() = async { startLocked() }

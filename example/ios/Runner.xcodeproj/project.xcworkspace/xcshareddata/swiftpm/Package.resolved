@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/K-Link-Tech/voicekit-ios",
       "state" : {
-        "revision" : "c566d23c0ea08b22d9f4d4b201a5912c38187f5b",
-        "version" : "0.1.1"
+        "revision" : "eb946bfcfcf5abd676ba04860c3b9ba9818eb14b",
+        "version" : "0.1.2"
       }
     },
     {

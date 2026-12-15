@@ -12,7 +12,7 @@ let package = Package(
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
         // The VoiceKit iOS SDK (MIT).
-        .package(url: "https://github.com/K-Link-Tech/voicekit-ios", from: "0.1.2"),
+        .package(url: "https://github.com/K-Link-Tech/voicekit-ios", from: "0.1.3"),
     ],
     targets: [
         .target(

@@ -1,3 +1,14 @@
+## 0.2.1
+
+- Android: a cancel push now also ends a call that is still ringing for that VoiceKit call id,
+  when its SIP CANCEL was lost (for example on a connection that died while the app was in the
+  background). Before, the stuck call kept "ringing" in the SDK and, with call waiting off, the
+  phone answered Busy to every later call. A call whose INVITE came after the cancel was sent
+  (the next queue round) keeps ringing. Native Android SDK 0.1.3, `Phone.handleCancelPush()`.
+- iOS: when CallKit refuses a call (Do Not Disturb, a blocked number, a simulator), the call's
+  push and its INVITE no longer report it twice; the call is declined once (native iOS SDK 0.1.3).
+- The SDKs report their real version in the SIP User-Agent (it said 0.1.0 before).
+
 ## 0.2.0
 
 - `removePushToken()`: stop call pushes to this device at sign-out (call it before `stop()`).
